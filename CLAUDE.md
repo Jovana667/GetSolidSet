@@ -1,25 +1,31 @@
-# Macrology (MacroMate)
+# Get Solid Set (GSS)
 
 ## Stack
-TypeScript, Express, PostgreSQL, React
+TypeScript, Express, PostgreSQL, React, Tailwind CSS, Jest
+Frontend deployed on Vercel; services and database on Render
 
 ## Project Structure
-- `services/auth-service/` - JWT authentication
-- `services/food-service/` - food CRUD, custom foods, ownership checks
-- `services/meal-service/` - meal logging
-- `services/user-service/` - user profiles
+- `services/auth-service/` - JWT authentication, refresh tokens, password reset
+- `services/food-service/` - food CRUD, custom foods
+- `services/meal-service/` - meal plans
+- `services/user-service/` - user profiles, trainer-client relationships
 - `services/chatbot-service/` - chatbot
 - `frontend/` - React frontend
 - `database/` - migrations and schema
-- `shared/` - shared types/utilities
 
 ## Running the Project
-- Start any service: `npm run dev` (run inside each service folder)
-- Run migrations: `node migration.js` (run inside `database/`)
+- Start everything: `npm run dev` (from the root folder)
+- Start one service: `npm run dev` (inside that service folder)
+- Run migrations: `node migrate.js` (inside `database/`)
+- Run tests: `npm test` (inside auth-service or food-service)
 
 ## Rules
-- Always verify food ownership before any edit or delete operation
-- Functional React components with hooks only
-- Do NOT refactor code I didn't ask you to touch
-- Ask before making architectural changes
 - Explain what you're doing before making edits
+- Ask before making architectural changes
+- Do NOT refactor code I didn't ask you to touch
+- Functional React components with hooks only
+- Never hardcode secrets or add fallback values for environment variables
+- Always use parameterised queries
+- Check ownership on every read, update and delete
+- Every database change goes through a new migration
+- Run `npm test` before committing
