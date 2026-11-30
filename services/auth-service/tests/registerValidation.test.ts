@@ -30,12 +30,13 @@ describe("validateRegister middleware", () => {
     expect(res.body.error).toBe("Validation failed");
   });
 
-  it("rejects a password without an uppercase letter", async () => {
-    const res = await request(app)
-      .post("/register")
-      .send({ ...validUser, password: "secure123!" });
-    expect(res.status).toBe(400);
-  });
+  it("rejects a password without a special character", async () => {
+  const res = await request(app)
+    .post("/register")
+    .send({ ...validUser, password: "Secure1234" });
+  expect(res.status).toBe(400);
+  expect(res.body.error).toBe("Validation failed");
+});
 
   it("rejects a role that isn't client or trainer", async () => {
     const res = await request(app)
