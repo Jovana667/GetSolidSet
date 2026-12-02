@@ -36,12 +36,12 @@ export const verifyToken = (
     next();
   } catch (error) {
     console.error("Auth middleware error:", error);
-    if (error instanceof jwt.JsonWebTokenError) {
-      return res.status(401).json({ error: "Invalid token" });
-    }
-    if (error instanceof jwt.TokenExpiredError) {
-      return res.status(401).json({ error: "Token expired" });
-    }
+if (error instanceof jwt.TokenExpiredError) {
+  return res.status(401).json({ error: "Token expired" });
+}
+if (error instanceof jwt.JsonWebTokenError) {
+  return res.status(401).json({ error: "Invalid token" });
+}
     return res.status(401).json({ error: "Authentication failed" });
   }
 };
