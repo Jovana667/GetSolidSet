@@ -6,6 +6,13 @@ import crypto from "crypto";
 import { RegisterRequest, LoginRequest, JWTPayload } from "../types";
 import { validateEmail, validatePassword } from "../utils/validation";
 
+const generateAccessToken = (payload: JWTPayload) => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not set");
+  }
+  return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "15m" });
+};
+
 export const register = async (req: Request, res: Response) => {
   try {
     const { name, role, email, password }: RegisterRequest = req.body;
@@ -101,11 +108,7 @@ export const login = async (req: Request, res: Response) => {
       throw new Error("JWT_SECRET is not set");
     }
 
-    const accessToken = jwt.sign(
-      payload,
-      process.env.JWT_SECRET,
-      { expiresIn: "30d" },
-    );
+    const accessToken = generateAccessToken(payload);
 
     const refreshToken = crypto.randomBytes(64).toString("hex");
     const refreshExpiry = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
@@ -142,18 +145,20 @@ export const refreshToken = async (req: Request, res: Response) => {
 
     const result = await pool.query(
       "SELECT * FROM refresh_tokens WHERE token = $1 AND expires_at > NOW()",
-      [refreshToken]
+      [refreshToken],
     );
 
     if (result.rows.length === 0) {
-      return res.status(401).json({ error: "Invalid or expired refresh token" });
+      return res
+        .status(401)
+        .json({ error: "Invalid or expired refresh token" });
     }
 
     const storedToken = result.rows[0];
 
     const userResult = await pool.query(
       "SELECT id, email, username, role FROM users WHERE id = $1",
-      [storedToken.user_id]
+      [storedToken.user_id],
     );
 
     if (userResult.rows.length === 0) {
@@ -173,9 +178,7 @@ export const refreshToken = async (req: Request, res: Response) => {
       throw new Error("JWT_SECRET is not set");
     }
 
-    const accessToken = jwt.sign(payload, process.env.JWT_SECRET, {
-      expiresIn: "30d",
-    });
+    const accessToken = generateAccessToken(payload);
 
     res.status(200).json({ token: accessToken });
   } catch (error: any) {
@@ -217,20 +220,24 @@ export const changePassword = async (req: Request, res: Response) => {
 
     if (!validatePassword(newPassword)) {
       return res.status(400).json({
-        error: "Password must be at least 8 characters and include a number and special character",
+        error:
+          "Password must be at least 8 characters and include a number and special character",
       });
     }
 
     const result = await pool.query(
       "SELECT password_hash FROM users WHERE id = $1",
-      [userId]
+      [userId],
     );
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "User not found" });
     }
 
-    const isValid = await bcrypt.compare(currentPassword, result.rows[0].password_hash);
+    const isValid = await bcrypt.compare(
+      currentPassword,
+      result.rows[0].password_hash,
+    );
     if (!isValid) {
       return res.status(400).json({ error: "Current password is incorrect" });
     }
@@ -241,7 +248,9 @@ export const changePassword = async (req: Request, res: Response) => {
       userId,
     ]);
 
-    res.status(200).json({ success: true, message: "Password changed successfully" });
+    res
+      .status(200)
+      .json({ success: true, message: "Password changed successfully" });
   } catch (error: any) {
     console.error("changePassword error:", error);
     res.status(500).json({ error: "Failed to change password" });
