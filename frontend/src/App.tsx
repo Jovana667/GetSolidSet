@@ -10,7 +10,6 @@ import MealPlanDetail from "./pages/MealPlanDetail";
 import ClientsPage from "./pages/ClientsPage";
 import ClientDetailPage from "./pages/ClientDetailPage";
 import SharedMealPlan from "./pages/SharedMealPlan";
-import { AuthUtils } from "./utils/auth";
 import { AuthProvider } from "./context/AuthContext";
 import ResetPassword from "./pages/ResetPassword";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
@@ -19,7 +18,6 @@ import TermsOfService from "./pages/TermsOfService";
 function App() {
   useEffect(() => {
     // Initialize auth checking on app startup
-    AuthUtils.initAuthCheck();
   }, []);
   return (
     <AuthProvider>
