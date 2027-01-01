@@ -6,6 +6,7 @@ dotenv.config();
 import helmet from "helmet"; // Security middleware
 import express, { Express } from "express"; // Gets the web framework
 import cors from "cors"; // Allows frontend to talk to backend
+import cookieParser from "cookie-parser"; // Reads cookies into req.cookies
 import authRoutes from "./routes/authRoutes"; // Gets your login/register routes
 import pool from "./utils/db";
 
@@ -20,6 +21,7 @@ app.use(cors({
   credentials: true,
 }));
 app.use(express.json()); // Lets you read JSON from request body
+app.use(cookieParser()); // Lets you read cookies from the request
 
 // Routes - defines what URLs your service responds to
 app.use("/api/auth", authRoutes); // All /api/auth/* requests go to authRoutes

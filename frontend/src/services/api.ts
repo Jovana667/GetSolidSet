@@ -46,12 +46,10 @@ const addTokenInterceptor = (apiInstance: any) => {
 
 // Add refresh token function
 const refreshAccessToken = async () => {
-  const refreshToken = localStorage.getItem("refreshToken");
-  if (!refreshToken) throw new Error("No refresh token");
-  
   const response = await axios.post(
     `${import.meta.env.VITE_AUTH_API_URL}/refresh`,
-    { refreshToken }
+    {},
+    { withCredentials: true }
   );
   
   localStorage.setItem("token", response.data.token);
@@ -74,7 +72,6 @@ const addRefreshInterceptor = (apiInstance: any) => {
           return apiInstance(originalRequest);
         } catch (refreshError) {
           localStorage.removeItem("token");
-          localStorage.removeItem("refreshToken");
           localStorage.removeItem("role");
           localStorage.removeItem("user");
 
@@ -164,8 +161,8 @@ export const changePassword = async (currentPassword: string, newPassword: strin
   return response.data;
 };
 
-export const logoutUser = async (refreshToken: string) => {
-  const response = await authApi.post("/logout", { refreshToken });
+export const logoutUser = async () => {
+  const response = await authApi.post("/logout");
   return response.data;
 };
 
