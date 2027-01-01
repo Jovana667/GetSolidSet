@@ -1,10 +1,19 @@
-import { Request, Response } from "express";
+import { CookieOptions, Request, Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import pool from "../utils/db";
 import crypto from "crypto";
 import { RegisterRequest, LoginRequest, JWTPayload } from "../types";
 import { validateEmail, validatePassword } from "../utils/validation";
+
+// Shared by set and clear: a browser only removes a cookie if these match
+const refreshCookieOptions: CookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  path: "/api/auth",
+  maxAge: 30 * 24 * 60 * 60 * 1000, // matches refreshExpiry
+};
 
 const generateAccessToken = (payload: JWTPayload) => {
   if (!process.env.JWT_SECRET) {
@@ -118,10 +127,11 @@ export const login = async (req: Request, res: Response) => {
       [user.id, refreshToken, refreshExpiry],
     );
 
+    res.cookie("refreshToken", refreshToken, refreshCookieOptions);
+
     res.status(200).json({
       message: "Login successful",
       token: accessToken,
-      refreshToken,
       user: {
         id: user.id,
         email: user.email,
@@ -137,7 +147,7 @@ export const login = async (req: Request, res: Response) => {
 
 export const refreshToken = async (req: Request, res: Response) => {
   try {
-    const { refreshToken } = req.body;
+    const { refreshToken } = req.cookies;
 
     if (!refreshToken) {
       return res.status(401).json({ error: "Refresh token required" });
@@ -189,7 +199,7 @@ export const refreshToken = async (req: Request, res: Response) => {
 
 export const logout = async (req: Request, res: Response) => {
   try {
-    const { refreshToken } = req.body;
+    const { refreshToken } = req.cookies;
 
     if (refreshToken) {
       // Delete refresh token from database
@@ -197,6 +207,9 @@ export const logout = async (req: Request, res: Response) => {
         refreshToken,
       ]);
     }
+
+    const { maxAge, ...clearCookieOptions } = refreshCookieOptions;
+    res.clearCookie("refreshToken", clearCookieOptions);
 
     res.status(200).json({ message: "Logged out successfully" });
   } catch (error) {

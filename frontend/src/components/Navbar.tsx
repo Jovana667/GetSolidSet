@@ -9,17 +9,16 @@ function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleLogout = async () => {
-    const refreshToken = localStorage.getItem("refreshToken");
-    if (refreshToken) {
-      await logoutUser(refreshToken);
+    try {
+      await logoutUser();
+    } finally {
+      localStorage.removeItem("token");
+      localStorage.removeItem("role");
+      localStorage.removeItem("user");
+      setIsLoggedIn(false);
+      setRole(null);
+      navigate("/");
     }
-    localStorage.removeItem("token");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("role");
-    localStorage.removeItem("user");
-    setIsLoggedIn(false);
-    setRole(null);
-    navigate("/");
   };
 
   return (

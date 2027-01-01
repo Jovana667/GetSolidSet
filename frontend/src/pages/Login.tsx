@@ -26,7 +26,7 @@ function Login() {
       const response = await login(email, password);
       if (response.token) {
         localStorage.setItem("token", response.token);
-        localStorage.setItem("refreshToken", response.refreshToken);
+        localStorage.removeItem("refreshToken"); // left over from the old flow
         localStorage.setItem("role", response.user.role);
         localStorage.setItem("user", JSON.stringify(response.user));
         setIsLoggedIn(true);
